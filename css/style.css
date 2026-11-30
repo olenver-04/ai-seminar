@@ -511,3 +511,7 @@ h3.sub { font-weight: 900; text-transform: uppercase; letter-spacing: .02em; fon
   .step { border-right: 0; border-bottom: 1px solid var(--line); }
   .step:last-child { border-bottom: 0; }
 }
+
+/* Компактная строка статистики */
+.stats { display: flex; flex-wrap: wrap; gap: 8px 28px; border: 0; margin: 0 0 14px; font-size: 15px; color: var(--muted); }
+.stats b { color: var(--text); font-size: 1.25rem; font-weight: 900; margin-right: 4px; }

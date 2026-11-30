@@ -286,14 +286,9 @@
     const revealedCount = S.works.filter((w) => state.revealed[w.id]).length;
     const acc = pct(st.correct, st.revealedVotes);
     $("#stats").innerHTML = `
-      <div class="stat"><div class="k">Всего голосов</div><div class="v">${st.votes}</div></div>
-      ${LIVE ? `<div class="stat"><div class="k">Голосовали с телефонов</div><div class="v">${voters}<small> чел.</small></div></div>` : ""}
-      <div class="stat"><div class="k">Раскрыто работ</div><div class="v">${revealedCount}<small> / ${S.works.length}</small></div></div>
-      <div class="stat"><div class="k">Аудитория угадала</div><div class="v">${acc === null ? "—" : acc + "%"}</div></div>
-      ${S.tools.map((t) => {
-        const p = st.perAi[t.id], a = pct(p.c, p.v);
-        return `<div class="stat" style="border-top:4px solid ${t.color}"><div class="k">Узнаваемость ${esc(t.name)}</div><div class="v">${a === null ? "—" : a + "%"}</div></div>`;
-      }).join("")}`;
+      <span><b>${st.votes}</b> голосов</span>
+      <span><b>${revealedCount}/${S.works.length}</b> раскрыто</span>
+      <span><b>${acc === null ? "—" : acc + "%"}</b> угадали</span>`;
 
     const head = `<tr><th>#</th><th>Работа</th><th>Формат</th>${S.tools.map((t) => `<th>${esc(t.name)}</th>`).join("")}<th>Распределение</th><th>Ответ</th><th>Угадали</th></tr>`;
     const rows = S.works.map((w, i) => {
