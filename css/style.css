@@ -139,25 +139,39 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); }
 .filters button.active { background: var(--ink); color: var(--white); }
 
 /* ---------- Карточки работ ---------- */
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); border-left: var(--rule); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); border-left: var(--rule); }
 .card {
   text-align: left; color: inherit; cursor: pointer; padding: 0; background: var(--white);
   border: 0; border-right: var(--rule); border-bottom: var(--rule); display: flex; flex-direction: column;
-  transition: background .15s;
+  transition: background .2s, color .2s; animation: rise .6s cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--d, 0ms);
 }
-.card-thumb {
-  position: relative; aspect-ratio: 16 / 10; display: flex; align-items: flex-end; padding: 22px 24px;
-  border-bottom: var(--hair); overflow: hidden;
+.card-thumb { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-bottom: var(--rule); background: var(--tint); }
+.thumb {
+  position: absolute; inset: 0; transition: transform .5s cubic-bezier(.2,.7,.2,1);
+  background: repeating-linear-gradient(-45deg, var(--tint) 0 10px, #DEDAD1 10px 20px);
 }
-.card-thumb::before { content: ""; position: absolute; top: 22px; right: 24px; width: 22px; height: 22px; background: var(--red); transition: transform .25s; }
-.card-thumb .num { font-size: clamp(96px, 12vw, 160px); font-weight: 900; line-height: .78; letter-spacing: -0.07em; }
-.card-body { padding: 16px 24px 20px; }
-.card-body h3 { font-size: 1.05rem; font-weight: 800; margin-bottom: 10px; letter-spacing: -0.01em; }
+.thumb canvas { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.thumb iframe { width: 1920px; height: 1080px; border: 0; transform: scale(var(--s, .2)); transform-origin: 0 0; pointer-events: none; }
+.card-thumb::before {
+  content: ""; position: absolute; z-index: 2; top: 14px; right: 14px; width: 18px; height: 18px;
+  background: var(--red); transition: transform .3s;
+}
+.card-thumb .num {
+  position: absolute; z-index: 2; left: 0; bottom: 0; background: var(--ink); color: var(--white);
+  font: 900 clamp(1.8rem, 3vw, 2.6rem)/1 var(--sans); letter-spacing: -0.05em; padding: 10px 14px 8px;
+}
+.card-body { padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.card-body h3 { font-size: 1.1rem; font-weight: 900; letter-spacing: -0.02em; }
 .card-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.card-open { margin-top: auto; font: 700 12px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .card:hover { background: var(--ink); color: var(--white); }
-.card:hover .card-thumb { border-bottom-color: #333; }
-.card:hover .card-thumb::before { transform: scale(1.6); }
+.card:hover .thumb { transform: scale(1.04); }
+.card:hover .card-thumb::before { transform: scale(1.5); }
+.card:hover .card-thumb .num { background: var(--red); }
 .card:hover .badge { border-color: var(--white); color: var(--white); }
+.card:hover .card-open { color: var(--red); }
+
+.badge { border-color: var(--white); color: var(--white); }
 
 .badge {
   display: inline-block; font: 700 11px/1 var(--mono); letter-spacing: .04em; text-transform: uppercase;
@@ -358,3 +372,16 @@ table.quality { min-width: 420px; }
   .hero-qr .qr-img { width: 140px; }
   .section-head h2 i { display: none; }
 }
+
+/* ---------- Движение и акценты ---------- */
+.hero h1 em { font-style: normal; color: var(--red); }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.hero-main > *, .hero-side, .steps li { animation: rise .7s cubic-bezier(.2,.7,.2,1) both; }
+.hero-main > :nth-child(2) { animation-delay: 80ms; }
+.hero-main > :nth-child(3) { animation-delay: 160ms; }
+.hero-side { animation-delay: 220ms; }
+.steps li:nth-child(1) { animation-delay: 260ms; } .steps li:nth-child(2) { animation-delay: 330ms; } .steps li:nth-child(3) { animation-delay: 400ms; }
+@keyframes drift { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(10px, -8px); } }
+.fig-circle { animation: drift 9s ease-in-out infinite; }
+.section-head h2 { position: relative; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

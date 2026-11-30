@@ -99,7 +99,12 @@
   }
 
   /* ---------- hero ---------- */
-  $("#heroTitle").textContent = S.title;
+  {
+    // Последние два слова заголовка — красным акцентом.
+    const words = S.title.split(" ");
+    const tail = words.splice(-2).join(" ");
+    $("#heroTitle").innerHTML = `${esc(words.join(" "))} <em>${esc(tail)}</em>`;
+  }
   $("#heroSubtitle").textContent = S.subtitle;
   $("#heroTopic").textContent = S.topic;
   $("#heroAuthor").textContent = S.author;
@@ -107,6 +112,8 @@
     `<span class="chip" style="--c:${t.color}"><span class="dot"></span>${esc(t.name)}</span>`).join("");
 
   /* ---------- cards ---------- */
+  // Карточки строятся один раз (превью слайдов не перезагружаются при каждом голосе),
+  // дальше обновляются только значки и фильтр.
   let filter = "all";
   $("#filters").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
@@ -115,29 +122,66 @@
     renderGrid();
   });
 
-  function renderGrid() {
-    const list = S.works.filter((w) => filter === "all" || w.format === filter);
-    $("#grid").innerHTML = list.map((w) => {
-      const i = S.works.indexOf(w) + 1;
-      const f = FORMAT[w.format] || { label: w.format, icon: "📁" };
-      const t = toolById[w.ai];
-      const n = totalOf(w.id);
-      return `<button class="card" data-id="${w.id}">
-        <div class="card-thumb"><span class="num">${i}</span></div>
+  function buildGrid() {
+    $("#grid").innerHTML = S.works.map((w, k) => {
+      const i = k + 1;
+      return `<button class="card" data-id="${w.id}" style="--d:${k * 90}ms">
+        <div class="card-thumb">
+          <div class="thumb" data-fmt="${w.format}" data-src="${esc(w.file)}"></div>
+          <span class="num">${String(i).padStart(2, "0")}</span>
+        </div>
         <div class="card-body">
           <h3>${esc(w.title)}</h3>
-          <div class="card-meta">
-            <span class="badge">${f.icon} ${f.label}</span>
-            ${n ? `<span class="badge votes">${n} гол.</span>` : ""}
-            ${state.revealed[w.id] && t ? `<span class="badge ai" style="--c:${t.color}">${esc(t.name)}</span>` : ""}
-          </div>
+          <div class="card-meta"></div>
+          <span class="card-open">Открыть →</span>
         </div>
       </button>`;
-    }).join("") || `<p class="hint">Нет работ в этом формате.</p>`;
+    }).join("");
+    document.querySelectorAll("#grid .thumb").forEach(loadThumb);
+  }
+
+  function renderGrid() {
+    if (!$("#grid .card")) buildGrid();
+    S.works.forEach((w) => {
+      const card = $(`#grid .card[data-id="${w.id}"]`); if (!card) return;
+      card.hidden = !(filter === "all" || w.format === filter);
+      const f = FORMAT[w.format] || { label: w.format };
+      const t = toolById[w.ai], n = totalOf(w.id);
+      const html = `<span class="badge">${f.label}</span>` +
+        (n ? `<span class="badge votes">${n} гол.</span>` : "") +
+        (state.revealed[w.id] && t ? `<span class="badge ai" style="--c:${t.color}">${esc(t.name)}</span>` : "");
+      const meta = card.querySelector(".card-meta");
+      if (meta.innerHTML !== html) meta.innerHTML = html;
+    });
   }
   $("#grid").addEventListener("click", (e) => {
     const c = e.target.closest(".card"); if (c) openViewer(c.dataset.id);
   });
+
+  // Превью первого слайда: PDF рисуем через pdf.js, HTML — уменьшенным окном.
+  function loadThumb(el) {
+    const src = el.dataset.src;
+    if (el.dataset.fmt === "html") {
+      el.innerHTML = `<iframe src="${src}" tabindex="-1" aria-hidden="true" loading="lazy" title=""></iframe>`;
+      const fit = () => el.style.setProperty("--s", el.clientWidth / 1920);
+      fit(); new ResizeObserver(fit).observe(el);
+      return;
+    }
+    if (el.dataset.fmt !== "pdf" || !window.pdfjsLib) return;
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    pdfjsLib.getDocument(src).promise
+      .then((doc) => doc.getPage(1))
+      .then((page) => {
+        const base = page.getViewport({ scale: 1 });
+        const vp = page.getViewport({ scale: 900 / base.width });
+        const c = document.createElement("canvas");
+        c.width = vp.width; c.height = vp.height;
+        return page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise.then(() => {
+          el.innerHTML = ""; el.appendChild(c); el.classList.add("ready");
+        });
+      })
+      .catch(() => el.classList.add("empty"));
+  }
 
   /* ---------- results ---------- */
   function computeStats() {
