@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-theme="light">
+<html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,50 +7,61 @@
   <meta name="description" content="Слепое сравнение учебных презентаций, созданных ChatGPT, NotebookLM и Claude">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=16">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=17">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23111'/><rect x='56' y='14' width='30' height='30' fill='%23E2231A'/></svg>">
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#top">🎓 ИИ-семинар</a>
+    <a class="brand" href="#top"><span class="brand-mark"></span>ИИ-семинар</a>
     <nav>
-      <a href="#works">Работы</a>
-      <a href="#results">Итоги</a>
-      <a href="#tools">Инструменты</a>
+      <a href="#works"><i>01</i>Работы</a>
+      <a href="#results"><i>02</i>Итоги</a>
     </nav>
-    <button class="btn small" id="qrTopBtn" title="QR-код для голосования (Q)">📱 QR</button>
-    <button class="icon-btn" id="themeBtn" title="Светлая / тёмная тема" aria-label="Сменить тему">◐</button>
+    <button class="btn small" id="qrTopBtn" title="QR-код для голосования (Q)">QR-код</button>
   </header>
 
   <main id="top">
     <section class="hero">
-      <p class="eyebrow" id="heroTopic"></p>
-      <h1 id="heroTitle"></h1>
-      <p class="lead" id="heroSubtitle"></p>
-      <p class="author" id="heroAuthor"></p>
-      <div class="steps">
-        <div class="step"><span>1</span><p><b>Смотрим</b> работу — HTML-слайды или PDF</p></div>
-        <div class="step"><span>2</span><p><b>Голосуем</b>: какой ИИ её сделал?</p></div>
-        <div class="step"><span>3</span><p><b>Раскрываем</b> ответ и обсуждаем</p></div>
+      <div class="hero-main">
+        <p class="eyebrow" id="heroTopic"></p>
+        <h1 id="heroTitle"></h1>
+        <p class="lead" id="heroSubtitle"></p>
+        <p class="author" id="heroAuthor"></p>
       </div>
-      <div class="ai-chips" id="aiChips"></div>
-      <div class="hero-qr" id="heroQr" hidden>
-        <div class="qr-img" id="heroQrImg"></div>
-        <div>
-          <h3>Голосуйте с телефона</h3>
-          <p>Отсканируйте QR-код один раз — телефон сам будет показывать работу, которую сейчас смотрим.</p>
-          <div class="row-actions">
-            <button class="btn primary" id="warmupBtn" title="Разминка (W)">🙋 Начать разминку</button>
-            <button class="btn" id="qrHeroBtn">Показать QR крупно</button>
-          </div>
+      <aside class="hero-side">
+        <div class="hero-figure" aria-hidden="true">
+          <span class="fig-sq"></span><span class="fig-circle"></span><span class="fig-bar"></span>
+        </div>
+        <dl class="hero-facts">
+          <div><dt>Тема</dt><dd>Циклы в Java</dd></div>
+          <div><dt>Участники</dt><dd class="ai-chips" id="aiChips"></dd></div>
+          <div><dt>Формат</dt><dd>HTML-слайды и PDF</dd></div>
+        </dl>
+      </aside>
+    </section>
+
+    <ol class="steps">
+      <li><span>01</span><b>Смотрим</b> работу на экране</li>
+      <li><span>02</span><b>Голосуем</b> с телефона: какой ИИ её сделал?</li>
+      <li><span>03</span><b>Раскрываем</b> ответ и обсуждаем</li>
+    </ol>
+
+    <div class="hero-qr" id="heroQr" hidden>
+      <div class="qr-img" id="heroQrImg"></div>
+      <div class="hero-qr-text">
+        <h3>Голосуйте с телефона</h3>
+        <p>Отсканируйте QR-код один раз — телефон сам покажет работу, которую сейчас смотрим.</p>
+        <div class="row-actions">
+          <button class="btn primary" id="warmupBtn" title="Разминка (W)">Начать разминку</button>
+          <button class="btn" id="qrHeroBtn">QR крупно</button>
         </div>
       </div>
-    </section>
+    </div>
 
     <section id="works" class="section">
       <div class="section-head">
-        <h2>Работы</h2>
+        <h2><i>01</i>Работы</h2>
         <div class="filters" id="filters" role="tablist">
           <button data-f="all" class="active">Все</button>
           <button data-f="html">HTML</button>
@@ -62,12 +73,12 @@
 
     <section id="results" class="section">
       <div class="section-head">
-        <h2>Итоги голосования</h2>
+        <h2><i>02</i>Итоги</h2>
         <div class="row-actions">
-          <button class="btn primary" id="finalBtn" title="Итоги на весь экран (T)">🏆 Итоги на экран</button>
-          <button class="btn ghost" id="revealAllBtn">Раскрыть все ответы</button>
-          <button class="btn ghost" id="exportBtn">Скачать CSV</button>
-          <button class="btn ghost danger" id="resetBtn">Сбросить</button>
+          <button class="btn primary" id="finalBtn" title="Итоги на весь экран (T)">Итоги на экран</button>
+          <button class="btn" id="revealAllBtn">Раскрыть все</button>
+          <button class="btn" id="exportBtn">CSV</button>
+          <button class="btn danger" id="resetBtn">Сбросить</button>
         </div>
       </div>
       <div class="stats" id="stats"></div>
@@ -77,36 +88,31 @@
 
       <div class="two-col">
         <div>
-          <h3 class="sub">⭐ Оценки качества <small>средний балл 1–5, ставили вслепую</small></h3>
+          <h3 class="sub">Оценки качества <small>средний балл 1–5, вслепую</small></h3>
           <div class="table-wrap"><table class="results quality" id="qualityTable"></table></div>
         </div>
         <div>
-          <h3 class="sub">🧠 Кто лучше всех узнаёт ИИ</h3>
+          <h3 class="sub">Кто лучше всех узнаёт ИИ</h3>
           <div class="leader" id="leaderBox"></div>
         </div>
       </div>
     </section>
-
-    <section id="tools" class="section">
-      <h2>Три инструмента</h2>
-      <div class="tools" id="toolsGrid"></div>
-    </section>
   </main>
 
   <footer class="footer">
-    <span>Голоса хранятся только в этом браузере.</span>
-    <span>Клавиши в просмотре: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> — голос, <kbd>R</kbd> — ответ, <kbd>F</kbd> — экран, <kbd>←</kbd> <kbd>→</kbd>, <kbd>Esc</kbd></span>
+    <span>ИИ-семинар · Циклы в Java</span>
+    <span class="keys"><kbd>W</kbd> разминка <kbd>Q</kbd> QR <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> голос <kbd>R</kbd> ответ <kbd>F</kbd> экран <kbd>T</kbd> итоги</span>
   </footer>
 
   <!-- Просмотр работы -->
   <div class="viewer" id="viewer" hidden>
     <div class="viewer-bar">
-      <button class="icon-btn" id="prevBtn" title="Предыдущая (←)">‹</button>
+      <button class="icon-btn" id="prevBtn" title="Предыдущая (←)">←</button>
       <div class="viewer-title"><span id="vTitle"></span> <span class="badge" id="vFormat"></span></div>
-      <button class="icon-btn" id="nextBtn" title="Следующая (→)">›</button>
+      <button class="icon-btn" id="nextBtn" title="Следующая (→)">→</button>
       <span class="spacer"></span>
-      <a class="btn ghost small" id="vDownload" download>Скачать</a>
-      <button class="btn ghost small" id="pollToggle">Опрос</button>
+      <a class="btn small" id="vDownload" download>Скачать</a>
+      <button class="btn small" id="pollToggle">Опрос</button>
       <button class="icon-btn" id="fsBtn" title="Полный экран (F)">⛶</button>
       <button class="icon-btn" id="closeBtn" title="Закрыть (Esc)">✕</button>
     </div>
@@ -117,13 +123,13 @@
         <div class="live" id="liveBox">
           <button class="qr-img small" id="qrSmall" title="Увеличить QR (Q)"></button>
           <div>
-            <b>📱 Голосуйте с телефона</b>
+            <b>Голосуйте с телефона</b>
             <div class="hint" id="liveStatus"></div>
           </div>
         </div>
         <div class="vote-list" id="voteList"></div>
         <div class="total" id="voteTotal"></div>
-        <p class="hint">Голоса поднятыми руками: нажмите на вариант (или 1–3), «−» убирает.</p>
+        <p class="hint">Голоса руками: нажмите на вариант (или 1–3), «−» убирает.</p>
         <button class="btn primary wide" id="revealBtn">Показать ответ</button>
         <div class="answer" id="answer" hidden></div>
       </aside>
@@ -134,7 +140,8 @@
   <div class="final-overlay" id="warmupOverlay" hidden>
     <div class="final-card">
       <button class="icon-btn final-close" id="warmupClose" title="Закрыть (Esc)">✕</button>
-      <h2>🙋 Разминка</h2>
+      <p class="eyebrow">Перед началом</p>
+      <h2>Разминка</h2>
       <div class="wu-layout">
         <div class="wu-qr">
           <div class="qr-img" id="wuQr"></div>
@@ -149,7 +156,8 @@
   <div class="final-overlay" id="finalOverlay" hidden>
     <div class="final-card">
       <button class="icon-btn final-close" id="finalClose" title="Закрыть (Esc)">✕</button>
-      <h2>🏆 Итоги семинара</h2>
+      <p class="eyebrow">Циклы в Java</p>
+      <h2>Итоги семинара</h2>
       <div class="final-grid">
         <div><h3>Лучшая работа по мнению зала</h3><div id="finalBest"></div></div>
         <div><h3>Лучше всех узнаёт ИИ</h3><div id="finalPodium"></div></div>
@@ -171,7 +179,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <script src="js/data.js?v=16"></script>
-  <script src="js/app.js?v=16"></script>
+  <script src="js/data.js?v=17"></script>
+  <script src="js/app.js?v=17"></script>
 </body>
 </html>

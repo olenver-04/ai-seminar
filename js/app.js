@@ -98,16 +98,6 @@
     $("#qrSmall").hidden = true;
   }
 
-  /* ---------- theme ---------- */
-  try { const t = localStorage.getItem("ai-seminar-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
-  $("#themeBtn").onclick = () => {
-    const cur = document.documentElement.dataset.theme ||
-      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    const next = cur === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem("ai-seminar-theme", next); } catch (e) {}
-  };
-
   /* ---------- hero ---------- */
   $("#heroTitle").textContent = S.title;
   $("#heroSubtitle").textContent = S.subtitle;
@@ -304,7 +294,6 @@
       </tr>`;
     }).join("");
     $("#resultsTable").innerHTML = `<thead>${head}</thead><tbody>${rows}</tbody>`;
-    renderTools(st);
     renderQuality();
     renderLeader();
   }
@@ -340,19 +329,6 @@
     a.href = URL.createObjectURL(blob); a.download = "rezultaty-oprosa.csv"; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
-
-  /* ---------- tools ---------- */
-  function renderTools(st) {
-    $("#toolsGrid").innerHTML = S.tools.map((t) => {
-      const p = st.perAi[t.id], a = pct(p.c, p.v);
-      return `<div class="tool" style="--c:${t.color}">
-        <h3><span class="dot"></span>${esc(t.name)} <small>${esc(t.maker)}</small></h3>
-        <h4>Сильные стороны</h4><ul>${t.strengths.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
-        <h4>Ограничения</h4><ul>${t.limits.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
-        <div class="guess">${a === null ? "Узнаваемость появится после раскрытия ответов." : `Аудитория узнала работы ${esc(t.name)} в <b>${a}%</b> голосов.`}</div>
-      </div>`;
-    }).join("");
-  }
 
   /* ---------- viewer ---------- */
   let current = null;
