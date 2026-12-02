@@ -25,7 +25,7 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
 body {
   margin: 0; background: var(--paper); color: var(--ink);
   font: 500 16px/1.5 var(--sans); letter-spacing: -0.005em;
@@ -77,7 +77,7 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); }
 
 /* ---------- Герой ---------- */
 .hero {
-  display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 40px;
+  display: block;
   padding: clamp(40px, 8vw, 96px) 0 clamp(32px, 5vw, 56px);
 }
 .eyebrow { font: 700 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--red); margin-bottom: 22px; }

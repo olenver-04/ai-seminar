@@ -85,7 +85,6 @@
       : voters ? `Уже проголосовали: ${voters} чел.` : "Пока никто не голосовал.";
   }
   const closeQr = () => (overlay.hidden = true);
-  $("#qrTopBtn").onclick = openQr;
   $("#qrHeroBtn").onclick = openQr;
   $("#qrSmall").onclick = openQr;
   $("#qrClose").onclick = closeQr;
@@ -106,10 +105,7 @@
     $("#heroTitle").innerHTML = `${esc(words.join(" "))} <em>${esc(tail)}</em>`;
   }
   $("#heroSubtitle").textContent = S.subtitle;
-  $("#heroTopic").textContent = S.topic;
   $("#heroAuthor").textContent = S.author;
-  $("#aiChips").innerHTML = S.tools.map((t) =>
-    `<span class="chip" style="--c:${t.color}"><span class="dot"></span>${esc(t.name)}</span>`).join("");
 
   /* ---------- cards ---------- */
   // Карточки строятся один раз (превью слайдов не перезагружаются при каждом голосе),
