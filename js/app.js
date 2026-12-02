@@ -129,6 +129,7 @@
         <div class="card-thumb">
           <div class="thumb" data-fmt="${w.format}" data-src="${esc(w.file)}"></div>
           <span class="num">${String(i).padStart(2, "0")}</span>
+          <span class="mystery" aria-hidden="true"><span class="m-front">?</span><span class="m-back"></span></span>
         </div>
         <div class="card-body">
           <h3>${esc(w.title)}</h3>
@@ -152,6 +153,11 @@
         (state.revealed[w.id] && t ? `<span class="badge ai" style="--c:${t.color}">${esc(t.name)}</span>` : "");
       const meta = card.querySelector(".card-meta");
       if (meta.innerHTML !== html) meta.innerHTML = html;
+      // Квадрат «?» переворачивается и показывает ИИ только после раскрытия
+      const rev = !!(state.revealed[w.id] && t), back = card.querySelector(".m-back");
+      if (rev && back.textContent !== t.name) { back.textContent = t.name; back.style.setProperty("--c", t.color); }
+      if (!rev && back.textContent) back.textContent = "";
+      card.classList.toggle("revealed", rev);
     });
   }
   $("#grid").addEventListener("click", (e) => {
@@ -431,17 +437,30 @@
 
   function renderPoll() {
     const w = current, v = countsOf(w.id), n = sum(v), rev = !!state.revealed[w.id];
-    $("#voteList").innerHTML = S.tools.map((t, i) => {
-      const c = v[t.id], p = n ? Math.round((c / n) * 100) : 0;
-      return `<div class="vote ${rev && w.ai === t.id ? "correct" : ""}" style="--c:${t.color}">
+    const list = $("#voteList");
+    const lead = n ? Math.max(...S.tools.map((t) => v[t.id])) : -1;
+    if (list.dataset.w !== w.id) {
+      list.dataset.w = w.id;
+      list.innerHTML = S.tools.map((t, i) => `<div class="vote" data-ai="${t.id}" style="--c:${t.color}">
         <button class="vote-main" data-ai="${t.id}">
-          <span class="fill" style="width:${p}%"></span>
-          <span class="lbl"><span class="key">${i + 1}</span><span class="dot"></span>${esc(t.name)}</span>
-          <span class="cnt">${c} <small>${p}%</small></span>
+          <span class="vm-top"><span class="key">${i + 1}</span><span class="nm">${esc(t.name)}</span><span class="pc"><b>0</b><small>%</small></span></span>
+          <span class="vm-bar"><i></i></span>
+          <span class="vm-cnt">0 гол.</span>
         </button>
         <button class="vote-minus" data-ai="${t.id}" title="Убрать ручной голос" aria-label="Убрать голос за ${esc(t.name)}">−</button>
-      </div>`;
-    }).join("");
+      </div>`).join("");
+      void list.offsetWidth; // чтобы столбцы выросли с нуля
+    }
+    S.tools.forEach((t) => {
+      const row = list.querySelector(`.vote[data-ai="${t.id}"]`); if (!row) return;
+      const c = v[t.id], p = n ? Math.round((c / n) * 100) : 0;
+      row.classList.toggle("lead", !rev && n > 0 && c === lead);
+      row.classList.toggle("correct", rev && w.ai === t.id);
+      row.classList.toggle("dim", rev && w.ai !== t.id);
+      row.querySelector(".pc b").textContent = p;
+      row.querySelector(".vm-cnt").textContent = c + " гол.";
+      row.querySelector(".vm-bar i").style.width = p + "%";
+    });
     const on = onlineOf(w.id);
     const qq = qualityOf(w.id);
     $("#voteTotal").textContent = (LIVE ? `Всего голосов: ${n} (📱 ${on} · ✋ ${n - on})` : `Всего голосов: ${n}`) +
@@ -480,8 +499,21 @@
     const b = e.target.closest("button[data-ai]"); if (!b) return;
     vote(b.dataset.ai, b.classList.contains("vote-minus") ? -1 : 1);
   });
+  function splash(w) {
+    const t = toolById[w.ai]; if (!t) return;
+    const v = countsOf(w.id), a = pct(v[w.ai] || 0, sum(v));
+    const el = document.createElement("div");
+    el.className = "splash"; el.style.setProperty("--c", t.color);
+    el.innerHTML = `<div class="splash-in"><p class="splash-k">Работа ${S.works.indexOf(w) + 1} · это сделал</p>
+      <h2>${esc(t.name)}</h2>${a === null ? "" : `<p class="splash-k">угадали ${a}% зала</p>`}</div>`;
+    el.onclick = () => el.remove();
+    viewer.appendChild(el);
+    setTimeout(() => el.classList.add("out"), 2600);
+    setTimeout(() => el.remove(), 3100);
+  }
   function reveal() {
     if (!current) return;
+    if (!state.revealed[current.id]) splash(current);
     state.revealed[current.id] = true; save();
     dbSet("revealed/" + current.id, true); // телефоны покажут правильный ответ
     renderPoll();

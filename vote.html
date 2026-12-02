@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=18">
+  <link rel="stylesheet" href="css/style.css?v=19">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
 </head>
 <body class="vote-page">
@@ -19,7 +19,7 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <script src="js/data.js?v=18"></script>
+  <script src="js/data.js?v=19"></script>
   <script>
   (function () {
     "use strict";
@@ -57,7 +57,23 @@
     var loaded = { c: false, r: false, v: false, s: false, n: false, w: false }, online = false;
 
     root.child("current").on("value", function (s) { current = s.val(); loaded.c = true; render(); });
-    root.child("revealed").on("value", function (s) { revealed = s.val() || {}; loaded.r = true; render(); });
+    root.child("revealed").on("value", function (s) {
+      var prev = revealed; revealed = s.val() || {};
+      // Ответ раскрыли прямо сейчас — вспышка «угадали / мимо»
+      if (loaded.r && current && revealed[current] && !prev[current] && mine[current]) {
+        var w = S.works.filter(function (x) { return x.id === current; })[0];
+        if (w) flash(mine[current] === w.ai);
+      }
+      loaded.r = true; render();
+    });
+    function flash(ok) {
+      var el = document.createElement("div");
+      el.className = "vp-flash " + (ok ? "ok" : "no");
+      el.innerHTML = "<b>" + (ok ? "Угадали!" : "Мимо") + "</b>";
+      document.body.appendChild(el);
+      if (navigator.vibrate) navigator.vibrate(ok ? [40, 60, 40, 60, 80] : 250);
+      setTimeout(function () { el.remove(); }, 1900);
+    }
     root.child("votes").on("value", function (s) {
       var all = s.val() || {}; mine = {};
       Object.keys(all).forEach(function (w) { if (all[w] && all[w][voter]) mine[w] = all[w][voter]; });
